@@ -1,5 +1,7 @@
+'use client'
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Search, Plus, TrendingUp, Eye } from 'lucide-react';
 import { ProductCard } from '@/components/ProductCard';
 import { Button } from '@/components/ui/button';
@@ -11,7 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import heroImage from '@/assets/marketplace-hero.jpg';
 
 const Home: React.FC = () => {
-  const navigate = useNavigate();
+  const router = useRouter();
   const [searchQuery, setSearchQuery] = React.useState('');
   
   const { data: categories, isLoading: categoriesLoading } = useCategories();
@@ -25,7 +27,7 @@ const Home: React.FC = () => {
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      navigate(`/categories?search=${encodeURIComponent(searchQuery.trim())}`);
+      router.push(`/categories?search=${encodeURIComponent(searchQuery.trim())}`);
     }
   };
 
@@ -55,13 +57,13 @@ const Home: React.FC = () => {
 
             {/* Quick Actions */}
             <div className="flex gap-3 justify-center">
-              <Link to="">
+              <Link href="">
                 <Button className="bg-gradient-primary hover:shadow-glow">
                   <Plus size={16} className="mr-2" />
                   Sell Item
                 </Button>
               </Link>
-              <Link to="/categories">
+              <Link href="/categories">
                 <Button variant="outline">
                   Browse Categories
                 </Button>
@@ -73,7 +75,7 @@ const Home: React.FC = () => {
         {/* Hero Image */}
         <div className="relative h-48 overflow-hidden">
           <img
-            src={heroImage}
+            src={heroImage.src}
             alt="World Marketplace"
             className="w-full h-full object-cover opacity-20"
           />
@@ -85,7 +87,7 @@ const Home: React.FC = () => {
         <section>
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xl font-semibold text-foreground">Categories</h2>
-            <Link to="/categories">
+            <Link href="/categories">
               <Button variant="ghost" size="sm">View All</Button>
             </Link>
           </div>
@@ -101,7 +103,7 @@ const Home: React.FC = () => {
               {categories?.slice(0, 8).map((category) => (
                 <Link
                   key={category.id}
-                  to={`/categories/${category.slug}`}
+                  href={`/categories/${category.slug}`}
                   className="flex flex-col items-center p-3 rounded-lg bg-card hover:bg-muted transition-colors"
                 >
                   <span className="text-2xl mb-2">{category.icon}</span>
@@ -140,7 +142,7 @@ const Home: React.FC = () => {
         <section>
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xl font-semibold text-foreground">Recent Listings</h2>
-            <Link to="/categories">
+            <Link href="/categories">
               <Button variant="ghost" size="sm">View All</Button>
             </Link>
           </div>
@@ -168,7 +170,7 @@ const Home: React.FC = () => {
           <p className="text-muted-foreground mb-4">
             Verify with World ID to start buying and selling
           </p>
-          <Link to="/profile">
+          <Link href="/profile">
             <Button className="bg-gradient-primary">
               Get Verified
             </Button>
