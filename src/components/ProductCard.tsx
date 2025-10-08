@@ -1,5 +1,6 @@
+"use client"
 import React from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { Heart, MapPin, Star, Shield } from 'lucide-react';
 import { Product } from '@/types/Product';
 import { Button } from '@/components/ui/button';
@@ -21,10 +22,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, className }) 
   };
 
   return (
-    <Link 
-      to={`/product/${product.id}`}
-      className={cn("block group", className)}
-    >
+    <Link href={`/product/${product.id}`} className={cn("block group", className)}>
       <div className="bg-card rounded-xl shadow-card hover:shadow-elevated transition-all duration-300 overflow-hidden">
         {/* Image Container */}
         <div className="relative aspect-square overflow-hidden bg-muted">

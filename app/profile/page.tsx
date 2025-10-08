@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+"use client"
+import React from 'react';
+import Link from 'next/link';
 import { 
   User, 
   Shield, 
@@ -8,7 +9,6 @@ import {
   Heart, 
   MessageCircle, 
   LogOut,
-  DollarSign,
   PlusCircle,
   Wallet
 } from 'lucide-react';
@@ -19,15 +19,12 @@ import { Separator } from '@/components/ui/separator';
 import { useWorldApp } from '@/contexts/WorldAppContext';
 import { useToast } from '@/hooks/use-toast';
 import { listingFees } from '@/data/mockData';
-import { supabase } from '@/integrations/supabase/client';
 import { useConversations } from '@/hooks/useConversations';
 
-const Profile: React.FC = () => {
+export default function ProfilePage() {
   const { user, login, logout } = useWorldApp();
   const { toast } = useToast();
   const { data: conversations = [] } = useConversations();
-
- 
 
   const handleLogin = async () => {
     try {
@@ -52,21 +49,18 @@ const Profile: React.FC = () => {
           <div className="w-24 h-24 rounded-full bg-gradient-primary flex items-center justify-center mx-auto mb-6">
             <User size={40} className="text-white" />
           </div>
-          
           <h2 className="text-2xl font-bold text-foreground mb-2">
             Welcome to World Marketplace
           </h2>
           <p className="text-muted-foreground mb-6">
             Connect with your wallet to start buying and selling securely
           </p>
-
           <Button 
             onClick={handleLogin}
             className="bg-gradient-primary hover:shadow-glow w-full"
           >
             Connect Wallet
           </Button>
-
           <div className="mt-6 p-4 bg-card rounded-xl border border-border">
             <div className="flex items-center gap-2 mb-2">
               <Shield className="text-primary" size={20} />
@@ -111,9 +105,7 @@ const Profile: React.FC = () => {
               </p>
             </div>
           </div>
-
           <Separator className="my-4" />
-          
           {/* Stats */}
           <div className="grid grid-cols-3 gap-4">
             {user.isSeller && (
@@ -128,19 +120,18 @@ const Profile: React.FC = () => {
             </div>
             {user.isSeller && (
               <div className="text-center">
-                <p className="text-2xl font-bold text-foreground">{user.rating.toFixed(1)}</p>
+                <p className="text-2xl font-bold text-foreground">{user.rating?.toFixed(1) ?? 'N/A'}</p>
                 <p className="text-xs text-muted-foreground">Rating</p>
               </div>
             )}
           </div>
         </Card>
-
         {/* Quick Actions - Only show if user has seller profile */}
         {user.isSeller && (
           <Card className="p-4 mb-6">
             <h3 className="font-semibold text-foreground mb-4">Quick Actions</h3>
             <div className="space-y-3">
-              <Link to="/list-item" className="block">
+              <Link href="/list-product" className="block">
                 <Button variant="outline" className="w-full justify-start">
                   <PlusCircle className="mr-2" size={18} />
                   List Item
@@ -149,7 +140,6 @@ const Profile: React.FC = () => {
             </div>
           </Card>
         )}
-
         {/* Total Earnings - Only show if user has seller profile */}
         {user.isSeller && (
           <Card className="p-4 mb-6 bg-gradient-primary">
@@ -164,26 +154,25 @@ const Profile: React.FC = () => {
             </div>
           </Card>
         )}
-
         {/* Navigation Links */}
         <Card className="p-4 mb-6">
           <h3 className="font-semibold text-foreground mb-4">Account</h3>
           <div className="space-y-2">
             {user.isSeller && (
-              <Link to="/my-listings" className="flex items-center justify-between p-3 rounded-lg hover:bg-muted transition-colors">
+              <Link href="/my-listings" className="flex items-center justify-between p-3 rounded-lg hover:bg-muted transition-colors">
                 <div className="flex items-center gap-3">
                   <Package size={20} className="text-muted-foreground" />
                   <span className="text-foreground">My Listings</span>
                 </div>
               </Link>
             )}
-            <Link to="/favorites" className="flex items-center justify-between p-3 rounded-lg hover:bg-muted transition-colors">
+            <Link href="/favorites" className="flex items-center justify-between p-3 rounded-lg hover:bg-muted transition-colors">
               <div className="flex items-center gap-3">
                 <Heart size={20} className="text-muted-foreground" />
                 <span className="text-foreground">Favorites</span>
               </div>
             </Link>
-            <Link to="/chat" className="flex items-center justify-between p-3 rounded-lg hover:bg-muted transition-colors">
+            <Link href="/chat" className="flex items-center justify-between p-3 rounded-lg hover:bg-muted transition-colors">
               <div className="flex items-center gap-3">
                 <MessageCircle size={20} className="text-muted-foreground" />
                 <span className="text-foreground">Messages</span>
@@ -194,7 +183,6 @@ const Profile: React.FC = () => {
             </Link>
           </div>
         </Card>
-
         {/* Listing Fees Info - Only show if user has seller profile */}
         {user.isSeller && (
           <Card className="p-4 mb-6">
@@ -219,7 +207,6 @@ const Profile: React.FC = () => {
             </div>
           </Card>
         )}
-
         {/* Disconnect */}
         <Button
           variant="outline"
@@ -232,6 +219,4 @@ const Profile: React.FC = () => {
       </div>
     </div>
   );
-};
-
-export default Profile;
+}

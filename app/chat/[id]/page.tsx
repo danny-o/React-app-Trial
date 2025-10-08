@@ -1,5 +1,7 @@
+"use client";
 import React, { useState, useEffect, useRef } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { ArrowLeft, Send, Shield } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -7,32 +9,24 @@ import { useConversation } from '@/hooks/useConversation';
 import { useSendMessage } from '@/hooks/useSendMessage';
 import { useWorldApp } from '@/contexts/WorldAppContext';
 
-const ChatConversation: React.FC = () => {
-  const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
+export default function ChatConversationPage({ params }: { params: { id: string } }) {
+  const router = useRouter();
   const { user } = useWorldApp();
   const [message, setMessage] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
-
-  const { data: conversation, isLoading } = useConversation(id!);
+  const { data: conversation, isLoading } = useConversation(params.id);
   const sendMessageMutation = useSendMessage();
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
-
   useEffect(() => {
-    scrollToBottom();
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [conversation?.messages]);
 
   const handleSend = async () => {
-    if (!message.trim() || !id) return;
-
+    if (!message.trim() || !params.id) return;
     await sendMessageMutation.mutateAsync({
-      conversationId: id,
+      conversationId: params.id,
       content: message.trim(),
     });
-
     setMessage('');
   };
 
@@ -47,7 +41,7 @@ const ChatConversation: React.FC = () => {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen px-4">
         <p className="text-muted-foreground mb-4">Please log in to view conversations</p>
-        <Button onClick={() => navigate('/login')}>Log In</Button>
+        <Button onClick={() => router.push('/login')}>Log In</Button>
       </div>
     );
   }
@@ -63,32 +57,29 @@ const ChatConversation: React.FC = () => {
     );
   }
 
-
   if (!conversation) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen px-4">
         <p className="text-muted-foreground mb-4">Conversation not found</p>
-        <Button onClick={() => navigate('/chat')}>Back to Messages</Button>
+        <Button onClick={() => router.push('/chat')}>Back to Messages</Button>
       </div>
     );
   }
 
   return (
     <div className="flex flex-col h-screen pb-20">
-      {/* Header */}
       <div className="sticky top-0 bg-background/95 backdrop-blur-sm border-b border-border z-40">
         <div className="px-4 py-3">
           <div className="flex items-center gap-3">
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => navigate('/chat')}
+              onClick={() => router.push('/chat')}
               className="flex-shrink-0"
             >
               <ArrowLeft size={20} />
             </Button>
-
-            <Link to={`/product/${conversation.product.id}`} className="flex items-center gap-3 flex-1 min-w-0">
+            <Link href={`/product/${conversation.product.id}`} className="flex items-center gap-3 flex-1 min-w-0">
               <div className="w-10 h-10 rounded-lg overflow-hidden bg-muted flex-shrink-0">
                 <img
                   src={conversation.product.images[0]}
@@ -112,10 +103,8 @@ const ChatConversation: React.FC = () => {
             </Link>
           </div>
         </div>
-
-        {/* Product Info Banner */}
         <Link
-          to={`/product/${conversation.product.id}`}
+          href={`/product/${conversation.product.id}`}
           className="flex items-center gap-3 px-4 py-2 bg-muted/50 hover:bg-muted transition-colors"
         >
           <div className="w-12 h-12 rounded-lg overflow-hidden bg-background">
@@ -133,8 +122,6 @@ const ChatConversation: React.FC = () => {
           </div>
         </Link>
       </div>
-
-      {/* Messages */}
       <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
         {conversation.messages.length === 0 ? (
           <p className="text-muted-foreground text-center">No messages yet. Start the conversation!</p>
@@ -170,8 +157,6 @@ const ChatConversation: React.FC = () => {
   )}
         <div ref={messagesEndRef} />
       </div>
-
-      {/* Message Input */}
       <div className="sticky bottom-16 bg-background border-t border-border px-4 py-3">
         <div className="flex items-end gap-2">
           <Input
@@ -194,6 +179,4 @@ const ChatConversation: React.FC = () => {
       </div>
     </div>
   );
-};
-
-export default ChatConversation;
+}

@@ -1,6 +1,38 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 
+// Worldcoin Wallet + Supabase sign-in
+export const worldcoinSignIn = async ({
+  walletAddress,
+  username,
+  profilePictureUrl,
+  worldcoinId,
+}: {
+  walletAddress: string;
+  username: string;
+  profilePictureUrl?: string;
+  worldcoinId: string;
+}) => {
+  try {
+    const res = await fetch('/api/worldcoin-signin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ walletAddress, username, profilePictureUrl, worldcoinId }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Worldcoin sign-in failed');
+    await supabase.auth.setSession({
+      access_token: data.access_token,
+      refresh_token: data.refresh_token || ''
+    });
+    localStorage.setItem('worldapp_user_id', data.userId);
+    return data;
+  } catch (err) {
+    console.error('Worldcoin sign-in error:', err);
+    throw err;
+  }
+};
+
 interface WorldAppUser {
   id: string;
   walletAddress: string;
@@ -94,65 +126,26 @@ export const WorldAppProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setIsLoading(false);
   };
 
-  const login = async () => {
+  // Worldcoin login handler
+  const login = async (worldcoinUser?: {
+    walletAddress: string;
+    username: string;
+    profilePictureUrl?: string;
+    worldcoinId: string;
+  }) => {
     setIsLoading(true);
     try {
-      // ✅ Temporary dev login
-      const { data: { user }, error } = await supabase.auth.signInWithPassword({
-        email: 'dev@local.test',
-        password: 'password123',  // match whatever you used at sign-up
-      });
-
-      if (error){
-        console.error(`error logging in ${error.message}`)
-        throw error
-      }
-
-      if (user) {
-        await fetchUserProfile(user.id);
-        setIsConnected(true);
-        localStorage.setItem('worldapp_user_id', user.id);
-      }
+      if (!worldcoinUser) throw new Error('Worldcoin user info required');
+      const { userId } = await worldcoinSignIn(worldcoinUser);
+      await fetchUserProfile(userId);
+      setIsConnected(true);
     } catch (err) {
       console.error('Login error:', err);
     } finally {
       setIsLoading(false);
     }
   };
-
-  // const login = async () => {
-  //   setIsLoading(true);
-  //   // In development, just load the default user
-  //   // In production, this would connect to Worldcoin wallet
-  //   setTimeout(async () => {
-  //     try {
-  //       const { data, error } = await supabase
-  //         .from('user_profiles')
-  //         .select('*')
-  //         .eq('id', DEV_USER_ID)
-  //         .single();
-
-  //       if (data && !error) {
-  //         setUser({
-  //           id: data.id,
-  //           walletAddress: data.wallet_address || '',
-  //           username: data.username || 'Anonymous',
-  //           profilePictureUrl: data.profile_picture_url || undefined,
-  //           isVerified: data.is_verified,
-  //         });
-  //         setIsConnected(true);
-  //         localStorage.setItem('worldapp_user_id', DEV_USER_ID);
-  //       }
-  //     } catch (error) {
-  //       console.error('Error logging in:', error);
-  //     } finally {
-  //       setIsLoading(false);
-  //     }
-  //   }, 500);
-  // };
-
   
-
   const logout = async() => {
     await supabase.auth.signOut();
     setUser(null);

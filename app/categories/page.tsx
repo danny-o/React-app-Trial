@@ -1,5 +1,7 @@
+"use client"
 import React from 'react';
-import { Link, useParams } from 'react-router-dom';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, Filter, Grid, List, Search } from 'lucide-react';
 import { ProductCard } from '@/components/ProductCard';
 import { Button } from '@/components/ui/button';
@@ -9,25 +11,25 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useProducts, useCategories, ProductFilters } from '@/hooks/useProducts';
 import { Skeleton } from '@/components/ui/skeleton';
 
-const Categories: React.FC = () => {
-  const { slug } = useParams();
+
+export default function CategoriesPage() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const slug = searchParams.get('slug');
   const [searchQuery, setSearchQuery] = React.useState('');
   const [viewMode, setViewMode] = React.useState<'grid' | 'list'>('grid');
   const [selectedCondition, setSelectedCondition] = React.useState<string>('all');
   const [sortBy, setSortBy] = React.useState<string>('newest');
 
   const { data: categories, isLoading: categoriesLoading } = useCategories();
-  
   const currentCategory = categories?.find(c => c.slug === slug);
 
-  
   const filters: ProductFilters = {
     categoryId: currentCategory?.id,
     searchQuery: searchQuery || undefined,
     condition: selectedCondition !== 'all' ? selectedCondition : undefined,
     sortBy: sortBy as ProductFilters['sortBy'],
   };
-  
   const { data: products = [], isLoading: productsLoading } = useProducts(filters);
 
   const conditions = ['all', 'new', 'second-hand'];
@@ -46,7 +48,7 @@ const Categories: React.FC = () => {
         <div className="px-4 py-3">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-3">
-              <Link to={slug ? '/categories' : '/'}>
+              <Link href={slug ? '/categories' : '/'}>
                 <Button variant="ghost" size="sm">
                   <ArrowLeft size={20} />
                 </Button>
@@ -55,8 +57,6 @@ const Categories: React.FC = () => {
                 {currentCategory ? `${currentCategory.icon} ${currentCategory.name}` : 'All Categories'}
               </h1>
             </div>
-
-            {/* View Toggle */}
             <div className="flex items-center gap-1 bg-muted rounded-lg p-1">
               <Button
                 variant={viewMode === 'grid' ? 'default' : 'ghost'}
@@ -76,8 +76,6 @@ const Categories: React.FC = () => {
               </Button>
             </div>
           </div>
-
-          {/* Search */}
           <div className="relative mb-3">
             <Search size={18} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -87,8 +85,6 @@ const Categories: React.FC = () => {
               className="pl-10"
             />
           </div>
-
-          {/* Filters */}
           <div className="flex gap-2 overflow-x-auto pb-2 mb-3">
             {conditions.map((condition) => (
               <Badge
@@ -101,8 +97,6 @@ const Categories: React.FC = () => {
               </Badge>
             ))}
           </div>
-
-          {/* Sort */}
           <div className="mb-4">
             <Select value={sortBy} onValueChange={setSortBy}>
               <SelectTrigger className="w-full">
@@ -119,9 +113,7 @@ const Categories: React.FC = () => {
           </div>
         </div>
       </div>
-
       <div className="px-4 py-6">
-        {/* Categories Grid (when no specific category selected) */}
         {!slug && (
           <section className="mb-8">
             <h2 className="text-lg font-semibold text-foreground mb-4">Browse Categories</h2>
@@ -136,7 +128,7 @@ const Categories: React.FC = () => {
                 {categories?.map((category) => (
                   <Link
                     key={category.id}
-                    to={`/categories/${category.slug}`}
+                    href={`/categories/${category.slug}`}
                     className="flex items-center gap-3 p-4 rounded-xl bg-card hover:bg-muted transition-colors shadow-card"
                   >
                     <span className="text-3xl">{category.icon}</span>
@@ -152,21 +144,17 @@ const Categories: React.FC = () => {
             )}
           </section>
         )}
-
-        {/* Products */}
         <section>
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold text-foreground">
               {currentCategory ? `${currentCategory.name} Products` : 'All Products'}
               <span className="text-muted-foreground ml-2">({products.length})</span>
             </h2>
-            
             <Button variant="ghost" size="sm">
               <Filter size={16} className="mr-2" />
               More Filters
             </Button>
           </div>
-
           {productsLoading ? (
             <div className={
               viewMode === 'grid'
@@ -204,6 +192,4 @@ const Categories: React.FC = () => {
       </div>
     </div>
   );
-};
-
-export default Categories;
+}

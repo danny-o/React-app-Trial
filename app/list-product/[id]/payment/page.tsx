@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useRouter } from 'next/navigation';
 import { ArrowLeft, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -10,9 +10,8 @@ import { useListingPayment } from '@/hooks/useListingPayment';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 
-export default function ListingPayment() {
-  const { id } = useParams();
-  const navigate = useNavigate();
+export default function ListingPaymentPage({ params }: { params: { id: string } }) {
+  const router = useRouter();
   const { user } = useWorldApp();
   const [product, setProduct] = useState<any>(null);
   const [sellerId, setSellerId] = useState<string | null>(null);
@@ -21,66 +20,50 @@ export default function ListingPayment() {
 
   useEffect(() => {
     const fetchProduct = async () => {
-      if (!id) return;
-
+      if (!params.id) return;
       const { data, error } = await supabase
         .from('products')
         .select('*')
-        .eq('id', id)
+        .eq('id', params.id)
         .single();
-
       if (error || !data) {
         toast({
           title: 'Product Not Found',
           description: 'Unable to load product details',
           variant: 'destructive',
         });
-        navigate('/');
+        router.push('/');
         return;
       }
-
       setProduct(data);
     };
-
     const fetchSeller = async () => {
       if (!user?.id) return;
-
       const { data } = await supabase
         .from('sellers')
         .select('id')
         .eq('user_profile_id', user.id)
         .maybeSingle();
-
       if (data) {
         setSellerId(data.id);
       }
     };
-
     fetchProduct();
     fetchSeller();
-  }, [id, user, navigate]);
+  }, [params.id, user, router]);
 
   const handlePayment = async () => {
     if (!product || !sellerId || !user?.id) return;
-
     setProcessing(true);
-
     try {
-      // Create payment record
       const payment = await createPayment.mutateAsync({
         product_id: product.id,
         seller_id: user.id,
         amount: LISTING_FEES.basic,
         listing_type: 'basic',
       });
-
-      // Mock payment processing
       await mockPayment.mutateAsync(payment.id);
-
-      // Navigate to product detail
-      navigate(`/product/${product.id}`, {
-        state: { paymentSuccess: true }
-      });
+      router.push(`/product/${product.id}`);
     } catch (error) {
       console.error('Payment failed:', error);
     } finally {
@@ -101,13 +84,12 @@ export default function ListingPayment() {
       <div className="container max-w-2xl mx-auto p-4">
         <Button
           variant="ghost"
-          onClick={() => navigate(-1)}
+          onClick={() => router.back()}
           className="mb-4"
         >
           <ArrowLeft className="mr-2 h-4 w-4" />
           Back
         </Button>
-
         <div className="space-y-6">
           <Card>
             <CardHeader>
@@ -134,9 +116,7 @@ export default function ListingPayment() {
                     </p>
                   </div>
                 </div>
-
                 <Separator />
-
                 <div className="space-y-2">
                   <div className="flex justify-between">
                     <span className="text-sm text-muted-foreground">Listing Type</span>
@@ -147,15 +127,12 @@ export default function ListingPayment() {
                     <span className="font-semibold">{LISTING_FEES.basic} WLD</span>
                   </div>
                 </div>
-
                 <Separator />
-
                 <div className="flex justify-between text-lg font-bold">
                   <span>Total</span>
                   <span>{LISTING_FEES.basic} WLD</span>
                 </div>
               </div>
-
               <div className="bg-muted/50 p-4 rounded-lg space-y-2">
                 <h4 className="font-semibold text-sm">What you get:</h4>
                 <ul className="text-sm space-y-1 text-muted-foreground">
@@ -165,7 +142,6 @@ export default function ListingPayment() {
                   <li>• Edit listing anytime</li>
                 </ul>
               </div>
-
               <Button 
                 className="w-full"
                 size="lg"
@@ -181,7 +157,6 @@ export default function ListingPayment() {
                   'Pay with Worldcoin'
                 )}
               </Button>
-
               <p className="text-xs text-center text-muted-foreground">
                 Your product will be reviewed and activated shortly after payment
               </p>
